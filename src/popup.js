@@ -19,9 +19,9 @@ const progressText = document.getElementById('progressText');
 let quizRunning = false;
 
 // Load API key on popup open
-chrome.storage.sync.get('geminiApiKey', (result) => {
-  if (result.geminiApiKey) {
-    apiKeyInput.value = result.geminiApiKey;
+chrome.storage.sync.get('nvidiaApiKey', (result) => {
+  if (result.nvidiaApiKey) {
+    apiKeyInput.value = result.nvidiaApiKey;
     quizSection.style.display = 'block';
   }
 });
@@ -50,8 +50,8 @@ saveApiKeyBtn.addEventListener('click', async () => {
     }
 
     // Save to storage
-    await chrome.storage.sync.set({ geminiApiKey: apiKey });
-    showStatus(apiKeyStatus, '✓ API key saved successfully', 'success');
+    await chrome.storage.sync.set({ nvidiaApiKey: apiKey });
+    showStatus(apiKeyStatus, '✓ NVIDIA NIM API key saved successfully', 'success');
     quizSection.style.display = 'block';
 
     // Hide after 2 seconds
