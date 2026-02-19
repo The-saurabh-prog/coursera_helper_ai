@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Coursera Quiz AI",
   "version": "1.0.0",
-  "description": "AI-powered Coursera quiz completion using Google Gemini",
+  "description": "AI-powered Coursera quiz completion using NVIDIA NIM API",
   "permissions": [
     "storage",
     "activeTab",
@@ -23,7 +23,10 @@
       "run_at": "document_idle"
     }
   ],
-  "host_permissions": ["*://*.coursera.org/*"],
+  "host_permissions": [
+    "*://*.coursera.org/*",
+    "*://integrate.api.nvidia.com/*"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

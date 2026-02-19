@@ -96,6 +96,13 @@ IMPORTANT: You MUST respond with EXACTLY the text of one of the options above, w
   try {
     console.log(`🔗 Calling NVIDIA NIM API at ${apiUrl}...`);
     console.log(`🔑 Using API key: ${nvidiaApiKey.substring(0, 20)}...`);
+    console.log(`📋 Payload:`, {
+      model: 'meta/llama-3.1-8b-instruct',
+      messageCount: 1,
+      temperature: 0.2,
+      maxTokens: 256,
+      topP: 0.7
+    });
     
     // Send request to NVIDIA NIM (OpenAI SDK-compatible)
     const response = await fetch(apiUrl, {
@@ -153,6 +160,14 @@ IMPORTANT: You MUST respond with EXACTLY the text of one of the options above, w
     }
   } catch (error) {
     console.error('❌ Error calling NVIDIA NIM API:', error);
+    
+    // Check if it's a network/CORS error
+    if (error.message === 'Failed to fetch') {
+      console.error('💡 This is likely a network, CORS, or permission error.');
+      console.error('💡 Make sure manifest.json has host permission for: *://integrate.api.nvidia.com/*');
+      console.error('💡 Try reloading the extension after updating manifest.json');
+    }
+    
     throw error;
   }
 }
