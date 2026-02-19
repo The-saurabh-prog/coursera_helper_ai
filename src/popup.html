@@ -30,6 +30,25 @@
       
       <button id="saveApiKey" class="btn btn-primary">Save API Key</button>
       <div id="apiKeyStatus" class="status"></div>
+
+      <label for="modelSelect" style="margin-top: 16px;">AI Model (Higher = Smarter):</label>
+      <select id="modelSelect" class="input-field" style="width: 100%; margin-bottom: 8px;">
+        <optgroup label="⭐ ADVANCED (Recommended)">
+          <option value="deepseek-ai/deepseek-v3.2">DeepSeek v3.2 - State-of-the-art reasoning</option>
+          <option value="qwen/qwen3-next-80b-a3b-thinking">Qwen 3 Next 80B - Hybrid reasoning</option>
+          <option value="meta/llama-3.1-405b-instruct">Llama 3.1 405B - Largest & most capable</option>
+        </optgroup>
+        <optgroup label="✓ SOLID (Fast & Reliable)">
+          <option value="meta/llama-3.1-70b-instruct">Llama 3.1 70B - Best balance</option>
+          <option value="mistralai/mistral-large">Mistral Large - Fast & reliable</option>
+          <option value="google/gemma-2-27b-it">Gemma 2 27B - Good reasoning</option>
+        </optgroup>
+        <optgroup label="✗ WEAK (Not Recommended)">
+          <option value="meta/llama-3.1-8b-instruct">Llama 3.1 8B - Too small, weak (CURRENT)</option>
+        </optgroup>
+      </select>
+      <button id="saveModel" class="btn btn-secondary">Update Model</button>
+      <div id="modelStatus" class="status"></div>
     </div>
 
     <div id="quizSection" class="section" style="display: none;">

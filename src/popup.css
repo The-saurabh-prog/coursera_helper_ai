@@ -113,6 +113,26 @@ label {
   background: #f8f9ff;
 }
 
+select.input-field {
+  cursor: pointer;
+}
+
+select.input-field:focus {
+  outline: none;
+  border-color: #667eea;
+  background-color: #f8f9ff;
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
+  color: white;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(30, 144, 255, 0.4);
+}
+
 .btn {
   padding: 12px 20px;
   border: none;

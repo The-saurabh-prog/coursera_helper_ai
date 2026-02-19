@@ -7,6 +7,9 @@ const apiKeyInput = document.getElementById('apiKey');
 const toggleApiKeyBtn = document.getElementById('toggleApiKeyVisibility');
 const saveApiKeyBtn = document.getElementById('saveApiKey');
 const apiKeyStatus = document.getElementById('apiKeyStatus');
+const modelSelect = document.getElementById('modelSelect');
+const saveModelBtn = document.getElementById('saveModel');
+const modelStatus = document.getElementById('modelStatus');
 const startQuizBtn = document.getElementById('startQuizBtn');
 const stopQuizBtn = document.getElementById('stopQuizBtn');
 const quizSection = document.getElementById('quizSection');
@@ -18,11 +21,14 @@ const progressText = document.getElementById('progressText');
 
 let quizRunning = false;
 
-// Load API key on popup open
-chrome.storage.sync.get('nvidiaApiKey', (result) => {
+// Load API key and model on popup open
+chrome.storage.sync.get(['nvidiaApiKey', 'selectedModel'], (result) => {
   if (result.nvidiaApiKey) {
     apiKeyInput.value = result.nvidiaApiKey;
     quizSection.style.display = 'block';
+  }
+  if (result.selectedModel) {
+    modelSelect.value = result.selectedModel;
   }
 });
 
@@ -60,6 +66,23 @@ saveApiKeyBtn.addEventListener('click', async () => {
     }, 2000);
   } catch (error) {
     showStatus(apiKeyStatus, `Error: ${error.message}`, 'error');
+  }
+});
+
+// Save model preference
+saveModelBtn.addEventListener('click', async () => {
+  const selectedModelValue = modelSelect.value;
+  
+  try {
+    await chrome.storage.sync.set({ selectedModel: selectedModelValue });
+    showStatus(modelStatus, `✓ Model updated to ${selectedModelValue.split('/')[1]}`, 'success');
+
+    // Hide after 2 seconds
+    setTimeout(() => {
+      modelStatus.textContent = '';
+    }, 2000);
+  } catch (error) {
+    showStatus(modelStatus, `Error: ${error.message}`, 'error');
   }
 });
 
