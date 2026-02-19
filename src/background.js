@@ -1,6 +1,10 @@
 /**
  * Background Service Worker
- * Handles Gemini API calls and message routing
+ * Handles NVIDIA NIM API calls and message routing
+ * 
+ * Uses NVIDIA NIM with OpenAI SDK-compatible endpoint:
+ * - Base URL: https://integrate.api.nvidia.com/v1
+ * - Model: meta/llama-3.1-8b-instruct
  */
 
 // Store API key globally
@@ -58,15 +62,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 /**
  * Call NVIDIA NIM API to get answer for a question
- * Uses Llama 3.1 8B Instruct model via NVIDIA's API Catalog
+ * Uses OpenAI SDK-compatible endpoint with Llama 3.1 8B Instruct model
+ * 
+ * This mimics the pattern:
+ * const openai = new OpenAI({
+ *   apiKey: 'your-nvidia-key',
+ *   baseURL: 'https://integrate.api.nvidia.com/v1',
+ * })
  */
 async function getAnswerFromNVIDIA(questionText, options) {
   if (!nvidiaApiKey) {
     throw new Error('NVIDIA NIM API key not configured. Please set it in the extension settings.');
   }
 
-  // NVIDIA NIM API endpoint for Llama 3.1 8B Instruct
-  const apiUrl = 'https://integrate.api.nvidia.com/v1/chat/completions';
+  // NVIDIA NIM API uses OpenAI SDK-compatible endpoint
+  const baseURL = 'https://integrate.api.nvidia.com/v1';
+  const apiUrl = `${baseURL}/chat/completions`;
 
   // Format the prompt
   const optionsText = options
@@ -83,13 +94,16 @@ ${optionsText}
 IMPORTANT: You MUST respond with EXACTLY the text of one of the options above, word-for-word. Do not paraphrase or add anything else. Just the option text exactly as written.`;
 
   try {
-    console.log(`🔗 Calling NVIDIA NIM API...`);
+    console.log(`🔗 Calling NVIDIA NIM API at ${apiUrl}...`);
+    console.log(`🔑 Using API key: ${nvidiaApiKey.substring(0, 20)}...`);
     
+    // Send request to NVIDIA NIM (OpenAI SDK-compatible)
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${nvidiaApiKey}`
+        'Authorization': `Bearer ${nvidiaApiKey}`,
+        'Accept': 'application/json'
       },
       body: JSON.stringify({
         model: 'meta/llama-3.1-8b-instruct',
@@ -105,20 +119,37 @@ IMPORTANT: You MUST respond with EXACTLY the text of one of the options above, w
       })
     });
 
+    console.log(`📊 API Response Status: ${response.status} ${response.statusText}`);
+
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(`NVIDIA NIM API error (${response.status}): ${errorData.error?.message || response.statusText}`);
+      const errorText = await response.text();
+      console.error(`❌ Error response:`, errorText);
+      let errorMsg = `NVIDIA NIM API error (${response.status})`;
+      try {
+        const errorData = JSON.parse(errorText);
+        errorMsg = `${errorMsg}: ${errorData.error?.message || errorData.message || errorText}`;
+      } catch (e) {
+        errorMsg = `${errorMsg}: ${errorText}`;
+      }
+      throw new Error(errorMsg);
     }
 
     const data = await response.json();
+    console.log(`✅ API Response received:`, data);
     
-    // Extract the answer from the response
+    // Extract the answer from the response (OpenAI SDK-compatible format)
     if (data.choices && data.choices[0] && data.choices[0].message) {
       const answer = data.choices[0].message.content.trim();
       console.log(`✅ Got answer from NVIDIA NIM: ${answer}`);
       return answer;
+    } else if (data.error) {
+      // Handle API error response
+      const errorMsg = data.error.message || JSON.stringify(data.error);
+      console.error(`❌ API returned error:`, errorMsg);
+      throw new Error(`NVIDIA NIM API error: ${errorMsg}`);
     } else {
-      throw new Error('Unexpected response format from NVIDIA NIM API');
+      console.error(`❌ Unexpected response structure:`, data);
+      throw new Error('Unexpected response format from NVIDIA NIM API - missing choices/message');
     }
   } catch (error) {
     console.error('❌ Error calling NVIDIA NIM API:', error);
@@ -126,4 +157,4 @@ IMPORTANT: You MUST respond with EXACTLY the text of one of the options above, w
   }
 }
 
-console.log('Coursera Quiz AI background script loaded - Using NVIDIA NIM API');
+console.log('Coursera Quiz AI background script loaded - Using NVIDIA NIM API (OpenAI-compatible)');
