@@ -412,3 +412,5 @@ This project is not affiliated with Coursera or NVIDIA. Use responsibly and in a
 ---
 
 **Made with ❤️ for Coursera learners**
+#   c o u r s e r a _ h e l p e r _ a i  
+ 
