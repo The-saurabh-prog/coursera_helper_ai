@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "obfuscate": "javascript-obfuscator src --output src"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^5.3.0"
+  }
+}
